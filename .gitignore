@@ -1,0 +1,22 @@
+# build output
+build/
+android/app/build/
+out/
+*.apk
+*.aab
+*.dex
+*.class
+
+# local configuration / secrets
+local.properties
+*.jks
+*.keystore
+.env
+.env.*
+certs/
+
+# editor / OS
+.idea/
+.vscode/
+.DS_Store
+*.iml
