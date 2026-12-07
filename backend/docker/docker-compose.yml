@@ -1,0 +1,33 @@
+services:
+  relay:
+    build:
+      context: ../..
+      dockerfile: backend/docker/Dockerfile
+    image: virtual-cinema-relay:local
+    restart: unless-stopped
+    ports:
+      - "47555:47555"
+    environment:
+      - PORT=47555
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 47555 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Optional: TLS terminator in front of the relay.
+  # Clients then use tls://your.domain:47556 and the certificate is validated
+  # against the system trust store (e.g. a free Let's Encrypt certificate).
+  tls:
+    image: alpine/socat:latest
+    restart: unless-stopped
+    depends_on:
+      - relay
+    ports:
+      - "47556:47556"
+    volumes:
+      - ./certs:/certs:ro
+    command: >
+      openssl-listen:47556,fork,reuseaddr,certificate=/certs/fullchain.pem,key=/certs/privkey.pem,verify=0
+      tcp-connect:relay:47555
+    profiles: ["tls"]
